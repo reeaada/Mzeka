@@ -1,0 +1,30 @@
+Mzeka Desktop 0.0.23 for Debian and Linux Mint
+
+Open Mzeka from the Sound & Video menu as your normal user. Select Set up
+Mzeka on the first launch. Allow 1.5 GB of temporary free space and a working
+internet connection. Setup checks the downloads and keeps completed
+components when you retry. Once setup finishes you can play local files
+without a connection.
+
+Close earlier versions before using this package. An older ZIP installation
+may have added its own menu shortcut. Run /usr/bin/mzeka-desktop to open
+the packaged version.
+
+Your music is under the Music folder in Sonora. Existing ~/Music/Sonora
+libraries take priority. Settings, playlists, cached artwork and fallback
+downloads stay in ~/.sonora. Removing Mzeka does not delete those folders.
+
+Terminal commands
+
+  mzeka-desktop --version       Show the package version
+  mzeka-desktop --prepare       Finish setup without opening the player
+  mzeka-desktop --check         Check the player and audio backend offline
+  mzeka-desktop --clear-runtime Remove the downloaded components for this user
+
+Close the player before clearing components. You can run --clear-runtime
+before uninstalling or when you want to reinstall the components. Otherwise
+the cache stays available in ~/.cache/mzeka-desktop/linux-player or the
+corresponding XDG cache folder. The setup and player logs are one folder up.
+
+To uninstall, use the package manager or run sudo apt remove mzeka-desktop.
+Read /usr/share/doc/mzeka-desktop/Guide.md for controls and playback help.

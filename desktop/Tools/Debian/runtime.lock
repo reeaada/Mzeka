@@ -1,0 +1,4 @@
+shiboken6==6.10.3 --hash=sha256:99e8ac3319a2c93a4a8f8bb4512d71a9d43bc9f226f094a80a728d6dcc3e4826
+PySide6-Essentials==6.10.3 --hash=sha256:5fb32b48010f513335a2166ac3df279c5996fb96402fd91a4875fc717fe55de0
+PySide6-Addons==6.10.3 --hash=sha256:a9a53a824ba8429953345c89a2dd5dc65d1f1d7e88b6cf1b975a6ef4f4d9760f
+nodejs-wheel-binaries==24.17.0 --hash=sha256:5b3574a05decd4f53d2cc49bbce05735dec52d3a3aad0a1837f5217d039822ce

@@ -1,0 +1,1 @@
+"""Mzeka desktop player."""
