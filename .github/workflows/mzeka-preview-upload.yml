@@ -1,0 +1,92 @@
+name: Finish Mzeka private preview
+on:
+  push:
+    branches: ['release/preview-2026-12-18-upload']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository_id == '1502648896' && github.event.repository.private && github.event.head_commit.message == 'Publish verified Mzeka preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify packages and publish the existing private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os, hashlib, json, urllib.request, urllib.error, base64, time, concurrent.futures
+          repo = 'https://api.github.com/repos/reeaada/Mzeka'
+          upload = 'https://uploads.github.com/repos/reeaada/Mzeka/releases/488596315/assets?name='
+          release = '/releases/488596315'
+          expected = {"Mzeka-0.1.2.ipa":"1cde150e08fe851fa5698df58bbe161ee43dc122b156b199f7382dc994ff99b7","Mzeka-Android-v0.1.0.apk":"a6fe30bc7a8960060bbe0e5c192102decdcee7e080a820763721a0249ddcbd77","mzeka-desktop_0.0.23_amd64.deb":"d3f68934fcbe9cf8a9c2b35f4f9a93c7d4171497a88dfce0abb2da2ffb5e6a6e","Mzeka-Windows-v0.0.23-Setup.exe":"1becd904494773d1aef51419db4a8fd4f3b57fb3f2dceca8396bac5704a9a2dc","SHA256SUMS.txt":"5460772339c1b5e572ba983e92ffc4e526c0d8393f2291cbe49fbe00a704f119"}
+          base = '6e65a803acbd3ae13382627dd5e6b66c47bfc5bf'
+          branch = 'release/preview-2026-12-18-upload'
+          tag = 'preview-2026-12-18'
+          windows = 'Mzeka-Windows-v0.0.23-Setup.exe'
+          sums = 'SHA256SUMS.txt'
+          manifest = "a6fe30bc7a8960060bbe0e5c192102decdcee7e080a820763721a0249ddcbd77  Mzeka-Android-v0.1.0.apk\nd3f68934fcbe9cf8a9c2b35f4f9a93c7d4171497a88dfce0abb2da2ffb5e6a6e  mzeka-desktop_0.0.23_amd64.deb\n1becd904494773d1aef51419db4a8fd4f3b57fb3f2dceca8396bac5704a9a2dc  Mzeka-Windows-v0.0.23-Setup.exe\n1cde150e08fe851fa5698df58bbe161ee43dc122b156b199f7382dc994ff99b7  Mzeka-0.1.2.ipa\n".encode('ascii')
+          parts = ["5f79a24b01a0558f24257716f16b2fc4b3744b6d","988d5b7ffaecd8be380c6b8b613410a5653c5a08","e8babc361f3baa6f79ceae90af447405554b4772","94ef97f1dc7dc1e5ea9a5aa9a3fa8bff8c6b2a29","cb07ef1f1067249fff164982906248e2e69923ac","f4ddfc50f09793a5e61ca5e23a04b51895ef11fa","358fe7741bdb7e148b7cf98f4164401643a29303","288696f1dc0ba00c2b779cb8b4cdd12822db7af0","3580630e463f0765ad297b962efd835a7985b0ea","08f55d54742bea8fc39b2d1536916b360897e0fd","6bcd5a90840827efa48a783246a82fdaf299511d","020a1e71518cdf6892f73f39a5e17eeeeb858192","c30c64b5409754966dc1cf9d21798a2fc8a0b9c8","81660cb685434a4b8a306c01a312e112a61809f1","ad0ba478b4395f5a5ab8c4a81bbdb3547d27a3b7","a39add59c79bb98614c08af249e33011a92507ca","3164d20bb370dce04c02fc1e3e23c3b077d9cfac","8f4444b290e34c8a2b8503db1632cdea8187ddfa","4e8dad1db55b4db9ee066c1238388d0654971828","d4c40e6fb53b841c245ab2476cd09b2906a10817","3847c6f6568f822bfb9a824cb74ad3a3643b23a3","1f6f31044bdb585fa011491ca9523700c50ca56b","bf15aba9c18bd38f6b35d23d6da128cc0c470a8a","a5fe633bddf2f5c2099d42daecee445ea148847c","7d7bc4b9770c71d818c89f79043b4af737d1c7d7","52ffcee22978883f2fb08b7986e896b36ee718c2","780e266f5fc46f42585f073c77c973f736656010","3393a77ea54802bdba6a76716b4df8d7ff2eb730","28f4d62cf11986e208ab69432833f83eed339522","dddd8e712a666cafe9398538844bbf6d532ccb0e","09d043375dc74c68b5c1610fe8bb15ed6afb512a","22b3d47443cd2e03fb47410b904e926bbad395b8","f580f93b9ebba045c726f90a1a797d1b912679ba","871153082cca5c23a62a71025255b8afbc5d61c9","13deaca943334df67e7e011d19967a594b6631f7","c3c0fe6b03fb22c113c92977c7ee1ff2bf52bb2d","16aac0d4fd52a81a360ce58793f35a7a2a75b135","c4cd70ed54cb741cc77656ff5a95b2926a0ecf62","46fe0e8050ea15684f1526d71bc2ebc03abff638","28382eae6ce17316f61f321832924349ac477011","18782a1f4a1d30c159d3de4ba8b778574f805199","784e75483bc02f0e1e088322ddefe7f00cc136c1","5f4aa3457a26353675fe5b18236b229c38a2532b","030463ce25fda748a220eef5d66851f370738df2","65092d8366db4dd7fa498741eeb3f74a94824c60","d38cdf122d7fa6dd0eea81c353878cb054c4dc15","1ec424cc0f7f09722b9939acf85aa3138776066e","20771f344399fab6c7c208bf11e236e57b2d39c1","b048a5c4c8d52dc6827b9cdfe72ab1457773a602","29f165506a2af3af65c7a7681ed625d95b163c7e","bcef16fbca78f2caf51c2eb641cdad72aafef367","0a6c5389031bce3a781f97c4119cc06a191af1f1","aea6190cb57adc1df86f79e535f843bb0933eb8b","fc633d92f01d072da443a221813d36f53eb440c9","878bd3e4bda2699562be1c0d4238784ea87f4298","0ba9cb170ada6cf7db39c4711e2c7fa973abe3f4","4d93ec3d51edb5969f2d8c69c726ae791e8f6dbe","6149936709c555d753c21fb3901ec1ca1bc4c10a","c9daf00e1b4d62ba3398096a8187c3850db77ae8","a9531ecb597ae9c63089f197df9b99e2274a6f0d","1e8f92f934568772d724dbd3ab68e31a3756964f","94ba5826a3c4fbc07a028e65c8a3f9c9d4ef3315","40d1fc1a42a34abe9b82ec67eee1ecad21fabacd","4819b97a8b89ac1f50b8da5db015686b5ba3e83a","2a45032419e447ef4469f77ba086dd345897c05b","318ebcb3a70ef462fd1e42440dbf8406d8a4db65","caeeec40156c1fc972d7361d6ceb49cf3695364c","1d4b0d7da5b009aa67a8ce23469ded377c0dcb5e","5b550403fb2d1fdfb92ee7d6f2a4b52a96a0499e","d75e734bb17717dcba562bff7ce9e97ada3a29a2","b8662e38cf0d09a6d9858089626b2750d564c09c","ca6344b7c95175fe72d517e1dad1c4816ba611ed","eca8c56516022a9eeac47348adc45d0908b30c6b","6f4351be222bbac3dc1ab4e1dcd19ff632c28a37","588bb56ab129c8ec5224de0f4659c8f0d231ea64","91715df710e04cf26bf5b7eee0217e84bd39be8d","ee1c9f5908bd39215892e87af4a53745b31a1547","70aafb1a3b3a1e44acbf2fc9dc5a348077f186b4","27cd931769f1d135dacf1520ce3561acab4c2758","9c484eb3b56c1360c68f616a568fc785996730a9","939988d17221070fd6da26c187244d79aad6c088","af0afc14d3a123b657675a33082ffa49579b813f","06568f25d1064eba37599334eab0e3da79fdacb9","5a37acff66ba3285c914bd3a175b6422ed9ea4f8","199739d97af83a3541c7e428ed24a1743701d1f1","82bbadcb0c1333590fa4ddaea5ae2817dd503d91","2510ce1924a8fff266243cbe76490398dda07a13"]
+          def require(ok, why):
+              if not ok:
+                  raise RuntimeError(why)
+          def api(path, method="GET", data=None):
+              binary = isinstance(data, bytes)
+              headers = {"Authorization":"Bearer "+os.environ['GH_TOKEN'], "Accept":"application/vnd.github+json", "Content-Type":"application/octet-stream" if binary else "application/json"}
+              if data is not None and not binary:
+                  data=json.dumps(data).encode()
+              endpoint = upload+path if binary else repo+path
+              req=urllib.request.Request(endpoint, data, headers, method=method)
+              with urllib.request.urlopen(req,timeout=80) as r:
+                  return json.loads(r.read() or b"null")
+          def check_draft():
+              r=api('')
+              require(r["private"] and r["id"]==1502648896 and r["default_branch"]=="main","Private repository required")
+              require(api('/git/ref/heads/main')['object']['sha']==base, "Main has changed")
+              draft=api(release)
+              require(draft['draft'] and draft['prerelease'] and draft['target_commitish']=='main' and draft['tag_name'] in ('',tag), 'Draft has changed')
+              require(draft['name']=='Mzeka | Desktop 0.0.23, iPhone 0.1.2 and Android 0.1.0' and tag in draft['body'],'Check release notes')
+              return draft
+          def good(a):
+              return a['name'] in expected and a['state']=='uploaded' and a.get('digest')=='sha256:'+expected[a['name']]
+          def read_part(sha):
+              for i in range(3):
+                  try:
+                      b=api('/git/blobs/'+sha)
+                      require(b['sha']==sha and b['encoding']=='base64','Bad package part')
+                      return base64.b64decode(b['content'])
+                  except urllib.error.HTTPError as e:
+                      if e.code < 500 or i==2: raise
+                      time.sleep(i+1)
+          check_draft()
+          current=api(release+'/assets')
+          require(all(good(a) or (a['id']==903609328 and a['state']=='starter' and a['name']==windows and not a.get('digest')) for a in current), 'Unexpected asset')
+          done={a['name'] for a in current if good(a)}
+          require(set(expected)-done <= {windows,sums},'Original packages missing')
+          require(hashlib.sha256(manifest).hexdigest()==expected[sums], 'Unexpected checksum file')
+          if windows not in done:
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                  exe=b''.join(pool.map(read_part,parts))
+              require(len(exe)==135817728 and hashlib.sha256(exe).hexdigest()==expected[windows], 'Unexpected Windows installer')
+              check_draft()
+              for a in current:
+                  if a['id']==903609328:
+                      pending=api('/releases/assets/903609328')
+                      require(pending['name']==windows and pending['state']=='starter' and not pending.get('digest'),'Incomplete item changed')
+                      api('/releases/assets/903609328','DELETE')
+              require(good(api(windows,'POST',exe)), 'Check uploaded Windows installer')
+          if sums not in done:
+              require(good(api(sums,'POST',manifest)), 'Check uploaded checksums')
+          check_draft()
+          finished=api(release+'/assets')
+          require(len(finished)==5 and {a['name'] for a in finished}==set(expected) and all(map(good,finished)), 'Not all digests match')
+          try:
+              existing=api('/git/ref/tags/'+tag)
+              require(existing['object']['sha']==base,'Conflicting tag')
+          except urllib.error.HTTPError as e:
+              if e.code!=404: raise
+          result=api(release,'PATCH',{'tag_name':tag,'target_commitish':base,'draft':False,'prerelease':True,'make_latest':'false'})
+          require(not result['draft'] and result['prerelease'] and result['tag_name']==tag, 'Unexpected result')
+          print('All five digests match.',result['html_url'])
+          if api('/git/ref/heads/'+branch)['object']['sha']==os.environ['GITHUB_SHA']:
+              api('/git/refs/heads/'+branch,'DELETE')
